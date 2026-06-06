@@ -12,7 +12,7 @@ We begin with exploring the seismic dataset to understand its structure, visuali
 
 ![Seismic Section](docs/images/seismic_cut.png)
 
-Inline slices (constant x-coordinate) and crossline slices (constant y-coordinate), and time/depth slices (constant z-coordinate).
+Inline slices (constant x-coordinate) and crossline slices (constant y-coordinate), and time/depth slices (constant z-coordinate) of seismic data with marked facies.
 
 ## Visualization of the results and models' performance
 
