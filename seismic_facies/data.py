@@ -1,28 +1,29 @@
 import numpy as np
+import os
 
-def load_data(path):
+## you can choose what size dataset you would like to download:
+    # load_seismic(size="small")
+    # load_seismic(size="medium")
+    # load_seismic(size="large")
+
+def load_seismic(size="medium", data_path="data_subsets/"):
     """
-    Load seismic data from a .npy file.
+    Load seismic data and labels.
     
     Parameters:
-        path: path to the .npy file
+        size: "small", "medium", or "large"
+        data_path: path to the data_subsets folder
     
     Returns:
-        numpy array with seismic data
+        seismic: numpy array with seismic data
+        labels: numpy array with facies labels
     """
-    data = np.load(path)
-    return data
-
-
-def load_labels(path):
-    """
-    Load facies labels from a .npy file.
+    seismic_path = os.path.join(data_path, size, "seismic.npy")
+    labels_path = os.path.join(data_path, size, "labels.npy")
     
-    Parameters:
-        path: path to the .npy file
+    seismic = np.load(seismic_path)
+    labels = np.load(labels_path)
     
-    Returns:
-        numpy array with labels
-    """
-    labels = np.load(path)
-    return labels
+    print(f"Loaded {size} dataset: {seismic.shape}")
+    
+    return seismic, labels
