@@ -1,3 +1,4 @@
+import numpy as np
 ## I will use code from the project I already did
 
 # Implementing patch extraction, feature engineering, model training, and evaluation
