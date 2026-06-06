@@ -24,11 +24,11 @@ Confusion Matrixes for the traines models.
 
 ## Structure
 
-- `seismic_facies/data.py` - loading and preparing the F3 dataset
-- `seismic_facies/features.py` - feature extraction (statistical, texture, geometric)
-- `seismic_facies/models.py` - Random Forest and SVM models
-- `seismic_facies/evaluation.py` - confusion matrix and metrics
-- `seismic_facies/visualization.py` - plotting seismic slices and results
+- `strataspy/data.py` - loading and preparing the F3 dataset
+- `strataspy/features.py` - feature extraction (statistical, texture, geometric)
+- `strataspy/models.py` - Random Forest and SVM models
+- `strataspy/evaluation.py` - confusion matrix and metrics
+- `strataspy/visualization.py` - plotting seismic slices and results
 
 ## Install
 
