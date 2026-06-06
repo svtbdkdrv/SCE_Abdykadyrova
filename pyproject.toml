@@ -3,6 +3,6 @@ requires = ["setuptools"]
 build-backend = "setuptools.backends.legacy:build"
 
 [project]
-name = "seismic_facies"
+name = "strataspy"
 version = "0.1.0"
 description = "Facies classification on F3 seismic benchmark"
