@@ -1,0 +1,18 @@
+stages:
+  - lint
+  - test
+
+ruff:
+  stage: lint
+  image: python:3.13
+  script:
+    - pip install ruff
+    - ruff check strataspy/
+
+pytest:
+  stage: test
+  image: python:3.13
+  script:
+    - pip install numpy scikit-learn matplotlib seaborn pytest
+    - pip install -e .
+    - pytest tests/ -v
