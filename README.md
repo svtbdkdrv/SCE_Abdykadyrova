@@ -224,5 +224,3 @@ Paper: https://arxiv.org/abs/1901.07659
 ## Author
 
 Sveta Abdykdayrova
-
-Matriculation number: 473814
