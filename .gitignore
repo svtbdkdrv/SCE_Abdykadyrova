@@ -14,4 +14,4 @@ build/
 # Data files (too large for git)
 *.segy
 *.npy
-*.hdf5
+*.hdf5.vscode/
