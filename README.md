@@ -1,34 +1,213 @@
-## README
+# StrataSpy
 
-This python package was designed for geological facies classification on the F3 seismic benchmark dataset.
+StrataSpy is a Python package for geological facies classification on the F3 seismic benchmark dataset.
 
-## Project Description
+The final version of this project is structured as an end-to-end workflow:
 
-This project reproduces the F3 facies classification benchmark using traditional machine learning methods (Random forest and Support Vector Machine (SVM)) on 3D seismic data.
+1. download or load the dataset
+2. extract labeled 3D patches
+3. engineer numeric features from each patch
+4. split and scale the feature matrix
+5. train Random Forest and SVM classifiers
+6. evaluate predictions with metrics and confusion matrices
+7. visualize seismic slices and model results
 
-## Seismic Section Exploration
+## What the package does
 
-We begin with exploring the seismic dataset to understand its structure, visualize the data, and analyze the facies distribution:
+The package reproduces the F3 facies classification benchmark using traditional machine learning on 3D seismic cubes.
+
+It now includes:
+
+- safe dataset download and extraction helpers
+- patch extraction from labeled seismic volumes
+- feature engineering from each patch
+- model training utilities for Random Forest and SVM
+- evaluation helpers with accuracy, reports, and normalized confusion matrices
+- presentation-ready visualizations for seismic slices, label distribution, and model performance
+
+## Workflow
+
+The main orchestration entry point is `strataspy.workflow.run_end_to_end_workflow()`.
+
+Example:
+
+```python
+from strataspy.workflow import run_end_to_end_workflow
+
+results = run_end_to_end_workflow(
+	size="medium",
+	data_path="data_subsets/",
+	show_plots=True,
+)
+```
+
+If your data is stored as a zip archive, you can extract it first with `strataspy.data.download_f3_data()`.
+
+If you want to get the official benchmark data directly from Zenodo, use:
+
+```python
+from strataspy.data import download_f3_data_from_zenodo
+
+download_f3_data_from_zenodo(output_dir="data")
+```
+
+This downloads the `data.zip` archive from the F3 benchmark record on Zenodo and unpacks it for you.
+
+## Dataset Size Guide
+
+You can choose the dataset size depending on your computer:
+
+- **small**: best for quick tests, low-RAM laptops, and demo runs
+- **medium**: a balanced option for most laptops
+- **data / full**: best for final experiments on a stronger machine
+
+Simple rule:
+
+- use **small** if your laptop RAM is low or you want a fast check
+- use **medium** if you want a realistic but still manageable run
+- use **full** only if your machine can handle a larger workload
+
+Example:
+
+```python
+from strataspy.workflow import run_end_to_end_workflow
+
+run_end_to_end_workflow(size="small", data_path="data_subsets/", show_plots=True)
+```
+
+## Hardware and Setup Notes
+
+The project is designed to run on a normal student laptop for the smaller subsets.
+
+- **Recommended for small/medium subsets:** 8 GB RAM or more
+- **Recommended for the full dataset:** 16 GB RAM or more
+- **Python version:** 3.10+
+- **Main dependencies:** NumPy, scikit-learn, Matplotlib, Seaborn
+
+Before running the code, install the package with:
+
+```bash
+pip install -e .
+```
+
+This project also uses a fixed random seed so the results are easier to reproduce.
+
+## Why This Project?
+
+The need behind this work is simple: seismic facies classification is important, but raw seismic data is large and hard to interpret manually.
+
+This package provides a solution by:
+
+- downloading the benchmark data safely
+- converting raw seismic cubes into model-ready patches and features
+- training two classical machine learning models
+- evaluating them with clear metrics
+- showing the results visually
+
+In short, the package turns a large seismic volume into a complete and reproducible machine learning workflow.
+
+## Reproducibility and Best Practices
+
+To keep the project clear and trustworthy, we follow a few simple rules:
+
+- use the same controlled vocabulary throughout the notebook and README
+- record the dataset size, data path, and model settings
+- keep dependency versions fixed in `pyproject.toml`
+- use a random seed so results can be reproduced
+- check intermediate outputs, not only the final accuracy
+- verify data source and file names before training
+- mention hardware limits when presenting results
+
+These habits make the work easier to repeat, review, and present.
+
+## Beginner Guide
+
+If you are new to this project, here is the simplest way to understand it:
+
+- `data.py` gets the data onto your computer and loads the `.npy` files.
+- `features.py` turns each small 3D patch into numbers the model can learn from.
+- `models.py` splits the data and trains the classifiers.
+- `evaluation.py` checks how well the models did.
+- `visualization.py` draws the seismic plots and confusion matrices.
+- `workflow.py` connects everything into one complete run.
+
+The idea is:
+
+1. start with raw seismic data,
+2. cut it into labeled pieces,
+3. convert those pieces into features,
+4. train machine learning models,
+5. measure performance,
+6. and show the results visually.
+
+In simple words, the project learns patterns from seismic cubes and tries to predict facies labels.
+
+## Glossary
+
+This project uses a few important terms. Here is the simple meaning of each one:
+
+- **Seismic volume**: the full 3D block of seismic measurements.
+- **Voxel**: one small 3D point inside the seismic volume, like a pixel in 3D.
+- **Facies**: a geological rock type or sedimentary unit.
+- **Label**: the facies class assigned to a voxel.
+- **Patch**: a small 3D cube cut from the larger seismic volume.
+- **Patch extraction**: cutting many small 3D cubes from the larger seismic volume.
+- **Stride**: the step size used when moving across the data to extract the next patch.
+- **Feature engineering**: the process of turning raw seismic patches into useful numerical features for machine learning.
+- **Feature**: a number computed from a patch, such as mean, standard deviation, or texture.
+- **Feature matrix**: a table where each row is one patch and each column is one feature.
+- **Statistical feature**: a value that summarizes a patch, like mean, standard deviation, min, or max.
+- **Texture feature**: a value that describes patterns or structure inside a patch.
+- **Gradient feature**: a value that describes how quickly the seismic signal changes.
+- **Standardization**: scaling features so they have a comparable range before model training.
+- **Training set**: the data used to teach the model.
+- **Test set**: the data used only to check final performance.
+- **Class imbalance**: when some facies classes have much more data than others.
+- **Random Forest**: a stochastic ensemble model made from many decision trees; each tree sees a different sample of the data.
+- **Support Vector Machine (SVM)**: a classification model that finds the best boundary between classes.
+- **Accuracy**: the percentage of predictions the model got right.
+- **Confusion matrix**: a table that shows which classes were predicted correctly and which were confused.
+- **Random seed**: a fixed number used to make random operations repeatable, so results are easier to reproduce.
+
+These terms are used consistently throughout the notebook, README, and code so the project and the presentation stay clear and precise.
+
+## Visuals
+
+The project includes exploratory and result visualizations:
+
+- seismic inline, crossline, and time/depth slices
+- facies label distribution
+- normalized confusion matrices for Random Forest and SVM
+
+Example figures are stored in `docs/images/`.
 
 ![Seismic Section](docs/images/seismic_cut.png)
 
-Inline slices (constant x-coordinate) and crossline slices (constant y-coordinate), and time/depth slices (constant z-coordinate) of seismic data with marked facies.
-
-## Visualization of the results and models' performance
-
-After training our machine learning models, we evaluate and visualize their performances and compare it to the original paper by Alaudah et al. (2019).
-
 ![Confusion Matrix](docs/images/confusion_matrix.png)
 
-Confusion Matrixes for the traines models.
+## Code structure
 
-## Structure
+- `strataspy/data.py` — dataset download, extraction, and loading helpers
+- `strataspy/features.py` — patch extraction and feature engineering
+- `strataspy/models.py` — train/test split, scaling, Random Forest, and SVM
+- `strataspy/evaluation.py` — accuracy, reports, and confusion matrices
+- `strataspy/visualization.py` — seismic and result plotting helpers
+- `strataspy/workflow.py` — full end-to-end workflow for demos and presentation
 
-- `strataspy/data.py` - loading and preparing the F3 dataset
-- `strataspy/features.py` - feature extraction (statistical, texture, geometric)
-- `strataspy/models.py` - Random Forest and SVM models
-- `strataspy/evaluation.py` - confusion matrix and metrics
-- `strataspy/visualization.py` - plotting seismic slices and results
+## Testing
+
+The repository includes unit tests for:
+
+- data loading and archive extraction
+- feature engineering and patch extraction
+- workflow orchestration
+- visualization helpers
+
+Run them with:
+
+```bash
+pytest
+```
 
 ## Install
 
@@ -36,17 +215,14 @@ Confusion Matrixes for the traines models.
 pip install -e .
 ```
 
-## References
+## Reference
 
 Alaudah et al. (2019). A machine-learning benchmark for facies classification.
-You can read it here: https://arxiv.org/abs/1901.07659
 
-## Authors
+Paper: https://arxiv.org/abs/1901.07659
 
-Name: Sveta Abdykdayrova
+## Author
+
+Sveta Abdykdayrova
+
 Matriculation number: 473814
-
-## Thanks
-
-Thanks to Anil Yildiz and V Mithlesh Kumar for learning opportunity, industry-specific lectures and practical exercises.
-Thanks to Dennis Zimmer for providing local server for free.
