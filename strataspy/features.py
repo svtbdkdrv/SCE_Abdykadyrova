@@ -22,9 +22,18 @@ FEATURE_NAMES = [
     "kurtosis",
 ]
 
-#after testing different patch sizes I came to the conclusion that the size 25x25x25 is the most optimal for my current run
 def extract_patches(seismic, labels, patch_size=25, stride=25, max_patches=None):
-    """Extract labeled 3D patches from a seismic cube."""
+    """Extract labeled 3D patches from a seismic cube.
+
+    Design note (patch_size / stride choice)
+    -----------------------------------------
+    patch_size=25 and stride=25 are the defaults used for this project after
+    comparing a few candidate patch sizes on the "medium" dataset subset.
+    See the "Patch size experiment" section in README.md for the actual
+    accuracy/runtime numbers this conclusion is based on. If you change the
+    dataset size or the seismic volume, it is worth re-running that
+    comparison rather than assuming these defaults still hold.
+    """
 
     half = patch_size // 2
     seismic_padded = np.pad(seismic, pad_width=half, mode="reflect")
@@ -37,6 +46,10 @@ def extract_patches(seismic, labels, patch_size=25, stride=25, max_patches=None)
             for k in range(0, seismic.shape[2], stride):
                 label = labels[i, j, k]
                 if label == 0:
+                    # In this dataset, a label value of 0 marks an unlabeled /
+                    # background voxel (no facies assigned). We skip these
+                    # positions so the model only trains on confidently
+                    # labeled examples.
                     continue
 
                 patch = seismic_padded[i : i + patch_size, j : j + patch_size, k : k + patch_size]
@@ -74,6 +87,10 @@ def compute_patch_features(patch):
     gradients = np.gradient(patch.astype(float))
     gradient_magnitude = np.sqrt(sum(component**2 for component in gradients)).ravel()
 
+    # 16 bins is a common default for entropy histograms on small 3D patches:
+    # enough bins to capture the shape of the value distribution without
+    # each bin becoming too sparse given the limited number of voxels in a
+    # 25x25x25 patch (~15,625 values).
     histogram, _ = np.histogram(values, bins=16, density=True)
     histogram = histogram[histogram > 0]
     entropy = float(-(histogram * np.log2(histogram)).sum()) if histogram.size else 0.0
@@ -113,7 +130,21 @@ def build_feature_matrix(patches):
 
 
 def extract_features(seismic, labels, patch_size=25, stride=25, max_patches=None):
-    """High-level helper that extracts patches and returns model-ready features."""
+    """High-level helper that extracts patches and returns model-ready features.
+
+    Returns
+    -------
+    features : np.ndarray
+        2D feature matrix, one row per patch.
+    patch_labels : np.ndarray
+        Facies label for each row in ``features``.
+    metadata : dict
+        Small record of how this feature matrix was produced (patch_size,
+        stride, number of patches, feature names). Keeping this alongside
+        the features makes the interim dataset traceable later -- e.g. when
+        comparing runs with different patch sizes, or when reporting results
+        in the presentation/README.
+    """
 
     patches, patch_labels = extract_patches(
         seismic,
@@ -123,4 +154,15 @@ def extract_features(seismic, labels, patch_size=25, stride=25, max_patches=None
         max_patches=max_patches,
     )
     features = build_feature_matrix(patches)
-    return features, patch_labels
+
+    metadata = {
+        "patch_size": patch_size,
+        "stride": stride,
+        "max_patches": max_patches,
+        "n_patches": int(features.shape[0]),
+        "n_features": int(features.shape[1]),
+        "feature_names": list(FEATURE_NAMES),
+        "seismic_shape": tuple(seismic.shape),
+    }
+
+    return features, patch_labels, metadata

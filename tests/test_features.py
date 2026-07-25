@@ -1,5 +1,5 @@
 import numpy as np
-from strataspy.features import extract_patches
+from strataspy.features import FEATURE_NAMES, build_feature_matrix, compute_patch_features, extract_patches
 
 
 def test_extract_patches_shape():
@@ -25,3 +25,21 @@ def test_extract_patches_ignores_zero_labels():
     patches, patch_labels = extract_patches(seismic, labels, patch_size=25, stride=25)
     
     assert len(patches) == 0
+
+
+def test_compute_patch_features_returns_expected_length():
+    """The engineered feature vector should have a stable size."""
+
+    patch = np.random.rand(25, 25, 25)
+    features = compute_patch_features(patch)
+
+    assert features.shape == (len(FEATURE_NAMES),)
+
+
+def test_build_feature_matrix_matches_patch_count():
+    """Feature matrix should have one row per patch."""
+
+    patches = np.random.rand(4, 25, 25, 25)
+    feature_matrix = build_feature_matrix(patches)
+
+    assert feature_matrix.shape == (4, len(FEATURE_NAMES))
