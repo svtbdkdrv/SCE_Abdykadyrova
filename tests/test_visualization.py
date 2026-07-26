@@ -4,7 +4,12 @@ matplotlib.use("Agg")
 
 import numpy as np
 
-from strataspy.visualization import plot_confusion_matrices, plot_label_distribution, plot_seismic_slices
+from strataspy.visualization import (
+    plot_confusion_matrices,
+    plot_label_distribution,
+    plot_seismic_slices,
+    plot_seismic_slices_with_facies,
+)
 
 
 def test_plot_seismic_slices_returns_fig_axes():
@@ -35,3 +40,27 @@ def test_plot_confusion_matrices_returns_fig_axes():
 
     assert fig is not None
     assert len(axes) == 2
+
+
+def test_plot_seismic_slices_with_facies_returns_fig_axes():
+    seismic = np.random.rand(12, 12, 12)
+    labels = np.zeros((12, 12, 12), dtype=int)
+    labels[:6, :, :] = 1
+    labels[6:, :, :] = 2
+
+    fig, axes = plot_seismic_slices_with_facies(seismic, labels)
+
+    assert fig is not None
+    # 2 rows (plain / with facies) x 3 columns (inline, crossline, time)
+    assert axes.shape == (2, 3)
+
+
+def test_plot_seismic_slices_with_facies_handles_single_class():
+    """Should not crash when a slice only contains one facies class."""
+
+    seismic = np.random.rand(10, 10, 10)
+    labels = np.ones((10, 10, 10), dtype=int)
+
+    fig, axes = plot_seismic_slices_with_facies(seismic, labels, min_component_pixels=1)
+
+    assert fig is not None

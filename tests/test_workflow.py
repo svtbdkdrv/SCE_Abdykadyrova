@@ -31,7 +31,15 @@ def test_run_end_to_end_workflow_orchestrates_steps(tmp_path, monkeypatch):
     monkeypatch.setattr(workflow, "plot_confusion_matrices", lambda *args, **kwargs: (None, None))
 
     def fake_extract_features(*args, **kwargs):
-        return np.array([[1.0, 2.0], [1.2, 1.8], [0.8, 2.2], [1.1, 2.1]]), np.array([1, 2, 1, 2])
+        features = np.array([[1.0, 2.0], [1.2, 1.8], [0.8, 2.2], [1.1, 2.1]])
+        patch_labels = np.array([1, 2, 1, 2])
+        metadata = {
+            "patch_size": kwargs.get("patch_size"),
+            "stride": kwargs.get("stride"),
+            "n_patches": features.shape[0],
+            "n_features": features.shape[1],
+        }
+        return features, patch_labels, metadata
 
     monkeypatch.setattr(workflow, "extract_features", fake_extract_features)
     monkeypatch.setattr(
@@ -56,3 +64,5 @@ def test_run_end_to_end_workflow_orchestrates_steps(tmp_path, monkeypatch):
     assert result["result"].feature_shape == (4, 2)
     assert result["result"].random_forest_accuracy == 1.0
     assert result["result"].svm_accuracy == 1.0
+    assert result["feature_metadata"]["n_patches"] == 4
+    assert result["feature_metadata"]["n_features"] == 2

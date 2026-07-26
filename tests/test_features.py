@@ -1,5 +1,11 @@
 import numpy as np
-from strataspy.features import FEATURE_NAMES, build_feature_matrix, compute_patch_features, extract_patches
+from strataspy.features import (
+    FEATURE_NAMES,
+    build_feature_matrix,
+    compute_patch_features,
+    extract_features,
+    extract_patches,
+)
 
 
 def test_extract_patches_shape():
@@ -43,3 +49,39 @@ def test_build_feature_matrix_matches_patch_count():
     feature_matrix = build_feature_matrix(patches)
 
     assert feature_matrix.shape == (4, len(FEATURE_NAMES))
+
+
+def test_extract_features_returns_features_labels_and_metadata():
+    """extract_features should return a (features, labels, metadata) triple."""
+
+    seismic = np.random.rand(50, 50, 50)
+    labels = np.zeros((50, 50, 50), dtype=int)
+    labels[25, 25, 25] = 1
+
+    features, patch_labels, metadata = extract_features(
+        seismic, labels, patch_size=25, stride=25
+    )
+
+    assert features.shape[0] == len(patch_labels)
+    assert features.shape[1] == len(FEATURE_NAMES)
+    assert metadata["patch_size"] == 25
+    assert metadata["stride"] == 25
+    assert metadata["n_patches"] == features.shape[0]
+    assert metadata["n_features"] == len(FEATURE_NAMES)
+    assert metadata["feature_names"] == FEATURE_NAMES
+    assert metadata["seismic_shape"] == (50, 50, 50)
+
+
+def test_extract_features_metadata_with_no_patches():
+    """metadata should still be well-formed when no patches are extracted."""
+
+    seismic = np.random.rand(20, 20, 20)
+    labels = np.zeros((20, 20, 20), dtype=int)  # no labeled voxels at all
+
+    features, patch_labels, metadata = extract_features(
+        seismic, labels, patch_size=10, stride=10
+    )
+
+    assert features.shape == (0, len(FEATURE_NAMES))
+    assert len(patch_labels) == 0
+    assert metadata["n_patches"] == 0
