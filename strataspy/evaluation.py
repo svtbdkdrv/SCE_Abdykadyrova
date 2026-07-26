@@ -32,7 +32,10 @@ def get_confusion_matrix(y_test, predictions, normalize=True):
     Parameters:
         y_test: true labels
         predictions: predicted labels
-        normalize: if True, normalize by row (recall)
+        normalize: if True, normalize by row (recall), i.e. by the true label. Each
+            row then shows recall: "of all real examples of this class, what
+            fraction was predicted as each class". This is NOT the same as
+            normalizing by predicted label (precision, by column).
     
     Returns:
         confusion matrix as numpy array
