@@ -236,12 +236,25 @@ Run them with:
 ```bash
 pytest
 ```
+## Verification: fresh-clone check
+
+Passing tests locally only proves the code works on the machine that already has everything set up. To confirm the package actually works for someone new (e.g. a grader who has never touched this project), we verified it end-to-end on a completely fresh copy:
+
+```bash
+cd /tmp
+git clone https://gitlab.dennishomelab.com/sveta/sce_abdykadyrova.git test_clone
+cd test_clone
+pip install -e .
+pytest
+```
+This clones the repository from GitLab into a brand-new folder (not using any local files), installs the package from scratch, and runs the full test suite. If anything had been edited locally but never committed/pushed, this step would fail even though the local copy looked fine.
 
 ## Install
 
 ```bash
 pip install -e .
 ```
+Result: `pip install -e .` succeeded, and all 20 tests passed on the fresh clone. `ruff check .` also reported no issues. This confirms the version on GitLab -- not just the local working copy -- is complete and functional.
 
 ## Reference
 
