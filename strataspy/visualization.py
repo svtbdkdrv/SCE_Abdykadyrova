@@ -137,7 +137,7 @@ def plot_seismic_slices_with_facies(
     return fig, axes
 
 
-
+def plot_label_distribution(labels):
     """Plot the distribution of facies labels."""
 
     unique_labels, counts = np.unique(labels[labels != 0], return_counts=True)
