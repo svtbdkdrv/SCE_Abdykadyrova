@@ -75,14 +75,37 @@ from strataspy.workflow import run_end_to_end_workflow
 run_end_to_end_workflow(size="small", data_path="data_subsets/", show_plots=True)
 ```
 
-## Hardware and Setup Notes
+If you are not sure which sizes are already downloaded, call `strataspy.describe_dataset_sizes()` to print the tips above along with which sizes are already on disk.
+
+## Patch Size Experiment
+
+The default `patch_size=25, stride=25` used in `features.py` were not picked arbitrarily -- they came out of a comparison done in the exploratory tutorial notebook (`notebooks/`).
+
+**What was compared:** an 11³ patch size against a 25³ patch size, on the "medium" dataset subset.
+
+**Why 11³ was chosen for the final result:** larger (25³) windows around thin facies classes (classes 4 and 5, which occupy relatively few voxels) ended up dominated by the surrounding, much more common class 2. Smaller patches stayed more localized to the actual class boundary.
+
+**Results with the 11³ patch size (validation set):**
+
+| Model | Accuracy |
+|---|---|
+| Random Forest | 82.34% |
+| SVM | 74.72% |
+
+**Final held-out test accuracy:** 65%. The drop from validation to the held-out test set is expected and is itself a useful, honest data point: it shows the validation numbers alone would have overstated how well the model generalizes.
+
+<div class="alert alert-block alert-warning">
+<b>Note:</b> This comparison was run once, on one dataset subset, informally rather than as a systematic grid search. Treat the 11³ choice as an empirically motivated default, not a rigorously proven optimum. See <code>notebooks/</code> for the original code and full write-up.
+</div>
+
+
 
 The project is designed to run on a normal student laptop for the smaller subsets.
 
 - **Recommended for small/medium subsets:** 8 GB RAM or more
 - **Recommended for the full dataset:** 16 GB RAM or more
 - **Python version:** 3.10+
-- **Main dependencies:** NumPy, scikit-learn, Matplotlib, Seaborn
+- **Main dependencies:** NumPy, scikit-learn, Matplotlib, Seaborn, SciPy
 
 Before running the code, install the package with:
 
@@ -91,6 +114,8 @@ pip install -e .
 ```
 
 This project also uses a fixed random seed so the results are easier to reproduce.
+
+**Hardware used to produce the results reported in this project:** MacBook Pro (Apple M3), 24 GB RAM, macOS.
 
 ## Why This Project?
 
@@ -175,7 +200,8 @@ These terms are used consistently throughout the notebook, README, and code so t
 
 The project includes exploratory and result visualizations:
 
-- seismic inline, crossline, and time/depth slices
+- seismic inline, crossline, and time/depth slices (`plot_seismic_slices`)
+- the same slices with a facies overlay: translucent class colors, green boundary contours, and class numbers (`plot_seismic_slices_with_facies`) -- adapted from the exploratory notebook
 - facies label distribution
 - normalized confusion matrices for Random Forest and SVM
 
@@ -193,6 +219,7 @@ Example figures are stored in `docs/images/`.
 - `strataspy/evaluation.py` — accuracy, reports, and confusion matrices
 - `strataspy/visualization.py` — seismic and result plotting helpers
 - `strataspy/workflow.py` — full end-to-end workflow for demos and presentation
+- `notebooks/` — the original exploratory tutorial notebook. It documents the step-by-step research process (including the patch size experiment above); the `strataspy/` package is the cleaned, reusable implementation of the same workflow.
 
 ## Testing
 
@@ -200,6 +227,7 @@ The repository includes unit tests for:
 
 - data loading and archive extraction
 - feature engineering and patch extraction
+- model evaluation (accuracy and confusion matrices)
 - workflow orchestration
 - visualization helpers
 
