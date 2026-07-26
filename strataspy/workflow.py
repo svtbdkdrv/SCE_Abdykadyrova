@@ -6,7 +6,11 @@ from .data import available_sizes, download_f3_data, load_seismic
 from .evaluation import evaluate_model, get_confusion_matrix
 from .features import extract_features
 from .models import split_and_scale, train_random_forest, train_svm
-from .visualization import plot_confusion_matrices, plot_label_distribution, plot_seismic_slices
+from .visualization import (
+    plot_confusion_matrices,
+    plot_label_distribution,
+    plot_seismic_slices,
+)
 
 
 @dataclass

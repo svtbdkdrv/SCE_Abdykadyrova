@@ -52,9 +52,15 @@ def test_download_f3_data_extracts_local_archive(tmp_path):
         zip_file.write(dataset_dir / "labels.npy", arcname="small/labels.npy")
 
     output_dir = tmp_path / "downloaded"
-    download_f3_data(archive_source.as_uri(), output_dir=str(output_dir), archive_name="f3_dataset.zip")
+    download_f3_data(
+        archive_source.as_uri(),
+        output_dir=str(output_dir),
+        archive_name="f3_dataset.zip",
+    )
 
-    loaded_seismic, loaded_labels = load_seismic(size="small", data_path=str(output_dir) + "/")
+    loaded_seismic, loaded_labels = load_seismic(
+        size="small", data_path=str(output_dir) + "/"
+    )
 
     assert loaded_seismic.shape == (3, 3, 3)
     assert loaded_labels[1, 1, 1] == 1

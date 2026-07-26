@@ -8,7 +8,6 @@ from pathlib import Path
 
 import numpy as np
 
-
 ZENODO_RECORD_URL = "https://zenodo.org/records/3755060"
 ZENODO_DATA_URL = "https://zenodo.org/records/3755060/files/data.zip?download=1"
 
@@ -103,7 +102,9 @@ def download_f3_data_from_zenodo(output_dir: str = "data") -> Path:
     will be downloaded, saved, and extracted into the chosen folder.
     """
 
-    return download_f3_data(ZENODO_DATA_URL, output_dir=output_dir, archive_name="data.zip")
+    return download_f3_data(
+        ZENODO_DATA_URL, output_dir=output_dir, archive_name="data.zip"
+    )
 
 
 def load_seismic(size: str = "medium", data_path: str = "data_subsets/"):
@@ -151,6 +152,10 @@ def available_sizes(data_path: str = "data_subsets/") -> list[str]:
 
     sizes: list[str] = []
     for entry in base_path.iterdir():
-        if entry.is_dir() and (entry / "seismic.npy").exists() and (entry / "labels.npy").exists():
+        if (
+            entry.is_dir()
+            and (entry / "seismic.npy").exists()
+            and (entry / "labels.npy").exists()
+        ):
             sizes.append(entry.name)
     return sorted(sizes)

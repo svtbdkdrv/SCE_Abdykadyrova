@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import numpy as np
 
-
 FEATURE_NAMES = [
     "mean",
     "std",
@@ -21,6 +20,7 @@ FEATURE_NAMES = [
     "skewness",
     "kurtosis",
 ]
+
 
 def extract_patches(seismic, labels, patch_size=25, stride=25, max_patches=None):
     """Extract labeled 3D patches from a seismic cube.
@@ -52,7 +52,9 @@ def extract_patches(seismic, labels, patch_size=25, stride=25, max_patches=None)
                     # labeled examples.
                     continue
 
-                patch = seismic_padded[i : i + patch_size, j : j + patch_size, k : k + patch_size]
+                patch = seismic_padded[
+                    i : i + patch_size, j : j + patch_size, k : k + patch_size
+                ]
                 patches.append(patch)
                 patch_labels.append(label)
 

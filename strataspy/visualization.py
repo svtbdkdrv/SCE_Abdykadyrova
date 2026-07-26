@@ -108,31 +108,57 @@ def plot_seismic_slices_with_facies(
     z_index = seismic.shape[2] // 2 if z_index is None else z_index
 
     slices = [
-        (seismic[x_index, :, :].T, labels[x_index, :, :].T, f"Inline slice x={x_index}"),
-        (seismic[:, y_index, :].T, labels[:, y_index, :].T, f"Crossline slice y={y_index}"),
-        (seismic[:, :, z_index].T, labels[:, :, z_index].T, f"Time/depth slice z={z_index}"),
+        (
+            seismic[x_index, :, :].T,
+            labels[x_index, :, :].T,
+            f"Inline slice x={x_index}",
+        ),
+        (
+            seismic[:, y_index, :].T,
+            labels[:, y_index, :].T,
+            f"Crossline slice y={y_index}",
+        ),
+        (
+            seismic[:, :, z_index].T,
+            labels[:, :, z_index].T,
+            f"Time/depth slice z={z_index}",
+        ),
     ]
 
     fig, axes = plt.subplots(2, 3, figsize=(18, 10))
 
     for col, (slice_data, label_slice, title) in enumerate(slices):
         top_axis = axes[0, col]
-        image = top_axis.imshow(slice_data, cmap="seismic", origin="lower", aspect="auto")
+        image = top_axis.imshow(
+            slice_data, cmap="seismic", origin="lower", aspect="auto"
+        )
         top_axis.set_title(title, fontweight="bold")
         top_axis.set_xlabel("Trace index")
         top_axis.set_ylabel("Sample index")
 
         bottom_axis = axes[1, col]
         bottom_axis.imshow(slice_data, cmap="seismic", origin="lower", aspect="auto")
-        bottom_axis.imshow(label_slice, cmap=facies_cmap, alpha=overlay_alpha, origin="lower", aspect="auto")
+        bottom_axis.imshow(
+            label_slice,
+            cmap=facies_cmap,
+            alpha=overlay_alpha,
+            origin="lower",
+            aspect="auto",
+        )
         bottom_axis.contour(label_slice, colors="lime", linewidths=2)
-        _label_slice_with_class_numbers(bottom_axis, label_slice, min_pixels=min_component_pixels)
+        _label_slice_with_class_numbers(
+            bottom_axis, label_slice, min_pixels=min_component_pixels
+        )
         bottom_axis.set_title(f"{title} + facies", fontweight="bold")
         bottom_axis.set_xlabel("Trace index")
         bottom_axis.set_ylabel("Sample index")
 
-    fig.colorbar(image, ax=axes, shrink=0.9, pad=0.02, label="Seismic reflection amplitude")
-    fig.suptitle("Seismic volume slices and facies overlay", fontweight="bold", fontsize=16)
+    fig.colorbar(
+        image, ax=axes, shrink=0.9, pad=0.02, label="Seismic reflection amplitude"
+    )
+    fig.suptitle(
+        "Seismic volume slices and facies overlay", fontweight="bold", fontsize=16
+    )
 
     return fig, axes
 

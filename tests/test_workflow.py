@@ -25,10 +25,18 @@ def test_run_end_to_end_workflow_orchestrates_steps(tmp_path, monkeypatch):
     np.save(data_dir / "labels.npy", labels)
 
     monkeypatch.setattr(workflow, "available_sizes", lambda _path: ["medium"])
-    monkeypatch.setattr(workflow, "load_seismic", lambda size, data_path: (seismic, labels))
-    monkeypatch.setattr(workflow, "plot_seismic_slices", lambda *args, **kwargs: (None, None))
-    monkeypatch.setattr(workflow, "plot_label_distribution", lambda *args, **kwargs: (None, None))
-    monkeypatch.setattr(workflow, "plot_confusion_matrices", lambda *args, **kwargs: (None, None))
+    monkeypatch.setattr(
+        workflow, "load_seismic", lambda size, data_path: (seismic, labels)
+    )
+    monkeypatch.setattr(
+        workflow, "plot_seismic_slices", lambda *args, **kwargs: (None, None)
+    )
+    monkeypatch.setattr(
+        workflow, "plot_label_distribution", lambda *args, **kwargs: (None, None)
+    )
+    monkeypatch.setattr(
+        workflow, "plot_confusion_matrices", lambda *args, **kwargs: (None, None)
+    )
 
     def fake_extract_features(*args, **kwargs):
         features = np.array([[1.0, 2.0], [1.2, 1.8], [0.8, 2.2], [1.1, 2.1]])
@@ -53,12 +61,22 @@ def test_run_end_to_end_workflow_orchestrates_steps(tmp_path, monkeypatch):
             None,
         ),
     )
-    monkeypatch.setattr(workflow, "train_random_forest", lambda X_train, y_train: DummyModel([1, 2]))
-    monkeypatch.setattr(workflow, "train_svm", lambda X_train, y_train: DummyModel([1, 2]))
-    monkeypatch.setattr(workflow, "evaluate_model", lambda y_test, predictions, model_name="Model": 1.0)
-    monkeypatch.setattr(workflow, "get_confusion_matrix", lambda y_test, predictions: np.eye(2))
+    monkeypatch.setattr(
+        workflow, "train_random_forest", lambda X_train, y_train: DummyModel([1, 2])
+    )
+    monkeypatch.setattr(
+        workflow, "train_svm", lambda X_train, y_train: DummyModel([1, 2])
+    )
+    monkeypatch.setattr(
+        workflow, "evaluate_model", lambda y_test, predictions, model_name="Model": 1.0
+    )
+    monkeypatch.setattr(
+        workflow, "get_confusion_matrix", lambda y_test, predictions: np.eye(2)
+    )
 
-    result = workflow.run_end_to_end_workflow(size="medium", data_path=str(tmp_path) + "/", show_plots=False)
+    result = workflow.run_end_to_end_workflow(
+        size="medium", data_path=str(tmp_path) + "/", show_plots=False
+    )
 
     assert result["result"].size == "medium"
     assert result["result"].feature_shape == (4, 2)

@@ -35,9 +35,9 @@ Example:
 from strataspy.workflow import run_end_to_end_workflow
 
 results = run_end_to_end_workflow(
-	size="medium",
-	data_path="data_subsets/",
-	show_plots=True,
+    size="medium",
+    data_path="data_subsets/",
+    show_plots=True,
 )
 ```
 

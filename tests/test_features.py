@@ -15,9 +15,9 @@ def test_extract_patches_shape():
     seismic = np.random.rand(50, 50, 50)
     labels = np.zeros((50, 50, 50))
     labels[25, 25, 25] = 1  # one valid label
-    
+
     patches, patch_labels = extract_patches(seismic, labels, patch_size=25, stride=25)
-    
+
     assert patches.shape[1] == 25
     assert patches.shape[2] == 25
     assert patches.shape[3] == 25
@@ -28,7 +28,7 @@ def test_extract_patches_ignores_zero_labels():
     """Test that patches with label 0 are ignored."""
     seismic = np.random.rand(50, 50, 50)
     labels = np.zeros((50, 50, 50))  # all zeros = no valid patches
-    
+
     patches, _ = extract_patches(seismic, labels, patch_size=25, stride=25)
 
     assert len(patches) == 0
