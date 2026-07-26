@@ -12,6 +12,41 @@ import numpy as np
 ZENODO_RECORD_URL = "https://zenodo.org/records/3755060"
 ZENODO_DATA_URL = "https://zenodo.org/records/3755060/files/data.zip?download=1"
 
+# Beginner-friendly guidance for choosing a dataset size. Keys must match the
+# subfolder names created after extracting the F3 archive (e.g. "small",
+# "medium", "full"). Add/adjust entries here if the archive uses different
+# folder names.
+DATASET_SIZE_TIPS: dict[str, str] = {
+    "small": (
+        "Small subset. Use this if your laptop has limited RAM (<= 8 GB) "
+        "or you just want a quick demo/test run. Fastest to load and process."
+    ),
+    "medium": (
+        "Medium subset. A good default for a normal laptop (about 8-16 GB RAM). "
+        "Balances realistic results with reasonable runtime."
+    ),
+    "full": (
+        "Full dataset. Use this only on a stronger machine (16+ GB RAM, "
+        "ideally a desktop or server). Slowest to load and process, but "
+        "gives the most complete results."
+    ),
+}
+
+
+def describe_dataset_sizes(data_path: str = "data_subsets/") -> None:
+    """Print beginner-friendly tips for each dataset size.
+
+    Marks which sizes are already downloaded (available on disk) versus
+    which ones are only documented but not yet present.
+    """
+
+    downloaded = set(available_sizes(data_path))
+
+    print("Available dataset size options:")
+    for size, tip in DATASET_SIZE_TIPS.items():
+        status = "downloaded" if size in downloaded else "not downloaded yet"
+        print(f"- {size} ({status}): {tip}")
+
 
 def _safe_extract(zip_file: zipfile.ZipFile, destination: Path) -> None:
     """Extract a zip archive while preventing path traversal."""
@@ -72,16 +107,32 @@ def download_f3_data_from_zenodo(output_dir: str = "data") -> Path:
 
 
 def load_seismic(size: str = "medium", data_path: str = "data_subsets/"):
-    """Load seismic data and labels for a chosen subset size."""
+    """Load seismic data and labels for a chosen subset size.
+
+    If you are not sure which size to pick, call
+    ``describe_dataset_sizes(data_path)`` first for RAM/speed guidance
+    (e.g. "small" for a low-RAM laptop, "full" only for a strong machine).
+    """
 
     base_path = Path(data_path) / size
     seismic_path = base_path / "seismic.npy"
     labels_path = base_path / "labels.npy"
 
-    if not seismic_path.exists():
-        raise FileNotFoundError(f"Missing seismic file: {seismic_path}")
-    if not labels_path.exists():
-        raise FileNotFoundError(f"Missing labels file: {labels_path}")
+    if not seismic_path.exists() or not labels_path.exists():
+        found = available_sizes(data_path)
+        tip = DATASET_SIZE_TIPS.get(size)
+        message = [f"Could not find dataset size '{size}' in '{data_path}'."]
+        if tip:
+            message.append(f"Tip for '{size}': {tip}")
+        if found:
+            message.append(f"Sizes currently on disk: {', '.join(found)}.")
+        else:
+            message.append(
+                "No dataset sizes found on disk yet. Download data first, e.g. "
+                "with download_f3_data_from_zenodo()."
+            )
+        message.append("Call describe_dataset_sizes() for tips on all sizes.")
+        raise FileNotFoundError(" ".join(message))
 
     seismic = np.load(seismic_path)
     labels = np.load(labels_path)

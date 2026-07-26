@@ -61,6 +61,6 @@ def test_plot_seismic_slices_with_facies_handles_single_class():
     seismic = np.random.rand(10, 10, 10)
     labels = np.ones((10, 10, 10), dtype=int)
 
-    fig, axes = plot_seismic_slices_with_facies(seismic, labels, min_component_pixels=1)
+    fig, _ = plot_seismic_slices_with_facies(seismic, labels, min_component_pixels=1)
 
     assert fig is not None

@@ -1,4 +1,3 @@
-import numpy as np
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 
 
@@ -32,7 +31,7 @@ def get_confusion_matrix(y_test, predictions, normalize=True):
     Parameters:
         y_test: true labels
         predictions: predicted labels
-        normalize: if True, normalize by row (recall), i.e. by the true label. Each
+        normalize: if True, normalize by row, i.e. by the true label. Each
             row then shows recall: "of all real examples of this class, what
             fraction was predicted as each class". This is NOT the same as
             normalizing by predicted label (precision, by column).

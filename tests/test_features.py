@@ -1,4 +1,5 @@
 import numpy as np
+
 from strataspy.features import (
     FEATURE_NAMES,
     build_feature_matrix,
@@ -28,8 +29,8 @@ def test_extract_patches_ignores_zero_labels():
     seismic = np.random.rand(50, 50, 50)
     labels = np.zeros((50, 50, 50))  # all zeros = no valid patches
     
-    patches, patch_labels = extract_patches(seismic, labels, patch_size=25, stride=25)
-    
+    patches, _ = extract_patches(seismic, labels, patch_size=25, stride=25)
+
     assert len(patches) == 0
 
 

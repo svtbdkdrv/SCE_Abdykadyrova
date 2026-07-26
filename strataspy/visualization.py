@@ -1,5 +1,5 @@
-import numpy as np
 import matplotlib.pyplot as plt
+import numpy as np
 import seaborn as sns
 from scipy.ndimage import label as _connected_components
 
@@ -75,7 +75,7 @@ def _label_slice_with_class_numbers(axis, label_slice, min_pixels=30, fontsize=1
             fontweight="bold",
             ha="center",
             va="center",
-            bbox=dict(facecolor="white", alpha=0.85, edgecolor="black"),
+            bbox={"facecolor": "white", "alpha": 0.85, "edgecolor": "black"},
             zorder=10,
         )
 
