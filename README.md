@@ -79,7 +79,7 @@ If you are not sure which sizes are already downloaded, call `strataspy.describe
 
 ## Patch Size Experiment
 
-The default `patch_size=25, stride=25` used in `features.py` were not picked arbitrarily -- they came out of a comparison done in the exploratory tutorial notebook (`notebooks/`).
+The default `patch_size=11, stride=11` used in `features.py` were not picked arbitrarily -- they came out of a comparison done in the exploratory tutorial notebook (`notebooks/`).
 
 **What was compared:** an 11³ patch size against a 25³ patch size, on the "medium" dataset subset.
 
@@ -98,7 +98,9 @@ The default `patch_size=25, stride=25` used in `features.py` were not picked arb
 <b>Note:</b> This comparison was run once, on one dataset subset, informally rather than as a systematic grid search. Treat the 11³ choice as an empirically motivated default, not a rigorously proven optimum. See <code>notebooks/</code> for the original code and full write-up.
 </div>
 
-
+<div class="alert alert-block alert-warning">
+<b>Note on reproducing these exact numbers:</b> The 82.34% / 74.72% / 65% results above were produced by the feature engineering used in the exploratory notebook (<code>notebooks/</code>): 14 hand-crafted features per patch, including two GLCM/Haralick texture features (contrast, homogeneity) computed with <code>skimage.feature.graycomatrix</code>. The <code>strataspy.features</code> module in the installable package is a rewritten, dependency-lighter version of this feature engineering -- it computes a different 16-feature set (adds quartiles, absolute-value statistics, a positive-value ratio, and histogram-based entropy; it does not include GLCM texture features). Running <code>run_end_to_end_workflow()</code> with the package's own feature engineering is therefore not guaranteed to reproduce these exact numbers, even with the same <code>patch_size</code> and <code>stride</code>. The package's feature set follows the same design goals (statistical, gradient/texture, and shape-of-distribution features per patch) but is not a line-for-line port of the notebook's <code>extract_statistical_features()</code>. If exact reproduction of these numbers via the package is required, either re-run the notebook directly, or extend <code>strataspy/features.py</code> to add the GLCM-based features (this would add <code>scikit-image</code> as a dependency).
+</div>
 
 The project is designed to run on a normal student laptop for the smaller subsets.
 
@@ -214,12 +216,12 @@ Example figures are stored in `docs/images/`.
 ## Code structure
 
 - `strataspy/data.py` — dataset download, extraction, and loading helpers
-- `strataspy/features.py` — patch extraction and feature engineering
+- `strataspy/features.py` — patch extraction and feature engineering (16 features per patch: statistical, gradient, and distribution-shape features -- see `FEATURE_NAMES`; this is a rewritten, dependency-lighter version of the notebook's feature engineering, see the note in "Patch Size Experiment" above)
 - `strataspy/models.py` — train/test split, scaling, Random Forest, and SVM
 - `strataspy/evaluation.py` — accuracy, reports, and confusion matrices
 - `strataspy/visualization.py` — seismic and result plotting helpers
 - `strataspy/workflow.py` — full end-to-end workflow for demos and presentation
-- `notebooks/` — the original exploratory tutorial notebook. It documents the step-by-step research process (including the patch size experiment above); the `strataspy/` package is the cleaned, reusable implementation of the same workflow.
+- `notebooks/` — the original exploratory tutorial notebook. It documents the step-by-step research process (including the patch size experiment above, and the 14-feature/GLCM-based feature engineering that produced the reported accuracy numbers); the `strataspy/` package is a cleaned, reusable reimplementation of the same overall workflow.
 
 ## Testing
 
