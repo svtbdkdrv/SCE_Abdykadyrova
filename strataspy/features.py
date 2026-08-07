@@ -22,17 +22,20 @@ FEATURE_NAMES = [
 ]
 
 
-def extract_patches(seismic, labels, patch_size=25, stride=25, max_patches=None):
+def extract_patches(seismic, labels, patch_size=11, stride=11, max_patches=None):
     """Extract labeled 3D patches from a seismic cube.
 
     Design note (patch_size / stride choice)
     -----------------------------------------
-    patch_size=25 and stride=25 are the defaults used for this project after
-    comparing a few candidate patch sizes on the "medium" dataset subset.
-    See the "Patch size experiment" section in README.md for the actual
-    accuracy/runtime numbers this conclusion is based on. If you change the
-    dataset size or the seismic volume, it is worth re-running that
-    comparison rather than assuming these defaults still hold.
+    patch_size=11 and stride=11 are the defaults used for this project after
+    comparing 11**3 against 25**3 patches. Larger (25**3) windows around thin
+    facies classes (classes 4 and 5, which occupy relatively few voxels)
+    ended up dominated by the surrounding, much more common class 2, while
+    the smaller 11**3 patches stayed more localized to the actual class
+    boundary. See the "Patch size experiment" section in README.md for the
+    accuracy numbers this conclusion is based on. If you change the dataset
+    size or the seismic volume, it is worth re-running that comparison
+    rather than assuming these defaults still hold.
     """
 
     half = patch_size // 2
@@ -131,7 +134,7 @@ def build_feature_matrix(patches):
     return features
 
 
-def extract_features(seismic, labels, patch_size=25, stride=25, max_patches=None):
+def extract_features(seismic, labels, patch_size=11, stride=11, max_patches=None):
     """High-level helper that extracts patches and returns model-ready features.
 
     Returns
