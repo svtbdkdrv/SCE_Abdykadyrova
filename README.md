@@ -94,6 +94,14 @@ The default `patch_size=11, stride=11` used in `features.py` were not picked arb
 
 **Final held-out test accuracy:** 65%. The drop from validation to the held-out test set is expected and is itself a useful, honest data point: it shows the validation numbers alone would have overstated how well the model generalizes.
 
+### Held-out test set
+
+A **held-out test set** is a portion of the dataset kept separate from training.  
+It is **not used** to fit the model, tune parameters, or select features.  
+After training, the model is evaluated on this unseen subset to estimate how well it generalizes to new data.
+
+In StrataSpy, the held-out test set is created by splitting the extracted patch dataset into training and test parts, typically using an 80/20 split.
+
 <div class="alert alert-block alert-warning">
 <b>Note:</b> This comparison was run once, on one dataset subset, informally rather than as a systematic grid search. Treat the 11³ choice as an empirically motivated default, not a rigorously proven optimum. See <code>notebooks/</code> for the original code and full write-up.
 </div>
@@ -257,6 +265,7 @@ This clones the repository from GitLab into a brand-new folder (not using any lo
 pip install -e .
 ```
 Result: `pip install -e .` succeeded, and all 20 tests passed on the fresh clone. `ruff check .` also reported no issues. This confirms the version on GitLab -- not just the local working copy -- is complete and functional.
+
 
 ## Reference
 
