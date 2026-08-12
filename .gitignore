@@ -16,3 +16,6 @@ build/
 *.npy
 *.hdf5.vscode/
 .vscode/
+.coverage
+anaconda_projects/
+notebooks/data_subsets/
