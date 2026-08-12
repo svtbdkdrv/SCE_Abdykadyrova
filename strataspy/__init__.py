@@ -1,3 +1,7 @@
+from importlib.metadata import version
+
+__version__ = version("strataspy")
+
 from .data import (
     DATASET_SIZE_TIPS as DATASET_SIZE_TIPS,
 )
