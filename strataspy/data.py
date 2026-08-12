@@ -1,161 +1,89 @@
-from __future__ import annotations
-
-import shutil
-import tempfile
-import urllib.request
+import os
 import zipfile
-from pathlib import Path
-
+import urllib.request
 import numpy as np
 
-ZENODO_RECORD_URL = "https://zenodo.org/records/3755060"
-ZENODO_DATA_URL = "https://zenodo.org/records/3755060/files/data.zip?download=1"
-
-# Beginner-friendly guidance for choosing a dataset size. Keys must match the
-# subfolder names created after extracting the F3 archive (e.g. "small",
-# "medium", "full"). Add/adjust entries here if the archive uses different
-# folder names.
-DATASET_SIZE_TIPS: dict[str, str] = {
-    "small": (
-        "Small subset. Use this if your laptop has limited RAM (<= 8 GB) "
-        "or you just want a quick demo/test run. Fastest to load and process."
-    ),
-    "medium": (
-        "Medium subset. A good default for a normal laptop (about 8-16 GB RAM). "
-        "Balances realistic results with reasonable runtime."
-    ),
-    "full": (
-        "Full dataset. Use this only on a stronger machine (16+ GB RAM, "
-        "ideally a desktop or server). Slowest to load and process, but "
-        "gives the most complete results."
-    ),
+# Dataset tips & descriptions
+DATASET_SIZE_TIPS = {
+    "small": "Small subset [100x100x255]. Ideal for quick demos or low-RAM laptops (<= 8 GB RAM).",
+    "medium": "Medium subset [200x350x255]. Balanced option for normal laptops (8–16 GB RAM).",
+    "full": "Full volume [401x701x255]. Full dataset for high-capacity machines (16+ GB RAM).",
+    "train": "Full benchmark training dataset from Zenodo [401x701x255]."
 }
 
+# Dynamic spatial bounding boxes for slicing on the fly
+SUBSET_SLICES = {
+    "small": (slice(0, 100), slice(0, 100), slice(None)),
+    "medium": (slice(0, 200), slice(0, 350), slice(None)),
+    "full": (slice(None), slice(None), slice(None)),
+    "train": (slice(None), slice(None), slice(None)),
+}
 
-def describe_dataset_sizes(data_path: str = "data_subsets/") -> None:
-    """Print beginner-friendly tips for each dataset size.
+ZENODO_URL = "https://zenodo.org/records/3360981/files/data.zip?download=1"
 
-    Marks which sizes are already downloaded (available on disk) versus
-    which ones are only documented but not yet present.
-    """
 
-    downloaded = set(available_sizes(data_path))
+def available_sizes():
+    """Returns available dataset size profiles."""
+    return list(DATASET_SIZE_TIPS.keys())
 
+
+def describe_dataset_sizes(data_path="data_subsets/data"):
+    """Displays available dataset size profiles and hardware recommendations."""
     print("Available dataset size options:")
     for size, tip in DATASET_SIZE_TIPS.items():
-        status = "downloaded" if size in downloaded else "not downloaded yet"
-        print(f"- {size} ({status}): {tip}")
+        print(f" - {size}: {tip}")
 
 
-def _safe_extract(zip_file: zipfile.ZipFile, destination: Path) -> None:
-    """Extract a zip archive while preventing path traversal."""
+def download_f3_data_from_zenodo(output_dir="data_subsets/"):
+    """Downloads and extracts the F3 benchmark dataset from Zenodo if not present."""
+    os.makedirs(output_dir, exist_ok=True)
+    zip_path = os.path.join(output_dir, "data.zip")
+    extracted_check = os.path.join(output_dir, "data", "train", "train_seismic.npy")
 
-    destination = destination.resolve()
-    for member in zip_file.infolist():
-        member_path = (destination / member.filename).resolve()
-        if destination not in member_path.parents and member_path != destination:
-            raise ValueError(f"Unsafe path in archive: {member.filename}")
-    zip_file.extractall(destination)
+    if os.path.exists(extracted_check):
+        print("Dataset already present on disk. Skipping download.")
+        return
 
+    if not os.path.exists(zip_path):
+        print(f"Downloading F3 dataset from Zenodo...")
+        urllib.request.urlretrieve(ZENODO_URL, zip_path)
+        print("Download complete.")
 
-def download_f3_data(
-    url: str,
-    output_dir: str = "data_subsets",
-    archive_name: str = "f3_dataset.zip",
-    overwrite: bool = False,
-) -> Path:
-    """Download and extract an F3 dataset archive.
-
-    The function supports regular HTTP(S) URLs as well as local file URIs,
-    which makes it easy to test without network access.
-    """
-
-    output_path = Path(output_dir)
-    output_path.mkdir(parents=True, exist_ok=True)
-
-    archive_path = output_path / archive_name
-    if archive_path.exists() and not overwrite:
-        with zipfile.ZipFile(archive_path) as zip_file:
-            _safe_extract(zip_file, output_path)
-        return output_path
-
-    with tempfile.NamedTemporaryFile(delete=False, suffix=".zip") as tmp_file:
-        temp_archive = Path(tmp_file.name)
-
-    try:
-        urllib.request.urlretrieve(url, temp_archive)
-        shutil.copy2(temp_archive, archive_path)
-
-        with zipfile.ZipFile(archive_path) as zip_file:
-            _safe_extract(zip_file, output_path)
-    finally:
-        if temp_archive.exists():
-            temp_archive.unlink()
-
-    return output_path
+    print("Extracting archive...")
+    with zipfile.ZipFile(zip_path, 'r') as zip_ref:
+        zip_ref.extractall(output_dir)
+    print("Extraction complete.")
 
 
-def download_f3_data_from_zenodo(output_dir: str = "data") -> Path:
-    """Download the official F3 benchmark data archive from Zenodo.
-
-    This is the simplest option for beginners: run one function and the data
-    will be downloaded, saved, and extracted into the chosen folder.
-    """
-
-    return download_f3_data(
-        ZENODO_DATA_URL, output_dir=output_dir, archive_name="data.zip"
-    )
+def download_f3_data(output_dir="data_subsets/"):
+    """Alias for download_f3_data_from_zenodo."""
+    download_f3_data_from_zenodo(output_dir=output_dir)
 
 
-def load_seismic(size: str = "medium", data_path: str = "data_subsets/"):
-    """Load seismic data and labels for a chosen subset size.
+def load_seismic(size="train", data_path="data_subsets/data"):
+    """Loads seismic and label volumes, dynamically cropping by requested size."""
+    size = size.lower()
+    if size not in SUBSET_SLICES:
+        raise ValueError(f"Invalid size '{size}'. Choose from: {list(SUBSET_SLICES.keys())}")
 
-    If you are not sure which size to pick, call
-    ``describe_dataset_sizes(data_path)`` first for RAM/speed guidance
-    (e.g. "small" for a low-RAM laptop, "full" only for a strong machine).
-    """
+    train_dir = os.path.join(data_path, "train")
+    seismic_file = os.path.join(train_dir, "train_seismic.npy")
+    labels_file = os.path.join(train_dir, "train_labels.npy")
 
-    base_path = Path(data_path) / size
-    seismic_path = base_path / "seismic.npy"
-    labels_path = base_path / "labels.npy"
-
-    if not seismic_path.exists() or not labels_path.exists():
-        found = available_sizes(data_path)
-        tip = DATASET_SIZE_TIPS.get(size)
-        message = [f"Could not find dataset size '{size}' in '{data_path}'."]
-        if tip:
-            message.append(f"Tip for '{size}': {tip}")
-        if found:
-            message.append(f"Sizes currently on disk: {', '.join(found)}.")
+    # Direct fallback if raw files were extracted directly into data_path
+    if not os.path.exists(seismic_file):
+        seismic_file_alt = os.path.join(data_path, "train_seismic.npy")
+        labels_file_alt = os.path.join(data_path, "train_labels.npy")
+        if os.path.exists(seismic_file_alt):
+            seismic_file = seismic_file_alt
+            labels_file = labels_file_alt
         else:
-            message.append(
-                "No dataset sizes found on disk yet. Download data first, e.g. "
-                "with download_f3_data_from_zenodo()."
+            raise FileNotFoundError(
+                f"Master dataset not found at '{seismic_file}'. Run download_f3_data_from_zenodo() first."
             )
-        message.append("Call describe_dataset_sizes() for tips on all sizes.")
-        raise FileNotFoundError(" ".join(message))
 
-    seismic = np.load(seismic_path)
-    labels = np.load(labels_path)
+    seismic = np.load(seismic_file)
+    labels = np.load(labels_file)
 
-    print(f"Loaded {size} dataset: {seismic.shape}")
-
-    return seismic, labels
-
-
-def available_sizes(data_path: str = "data_subsets/") -> list[str]:
-    """Return subset sizes present on disk."""
-
-    base_path = Path(data_path)
-    if not base_path.exists():
-        return []
-
-    sizes: list[str] = []
-    for entry in base_path.iterdir():
-        if (
-            entry.is_dir()
-            and (entry / "seismic.npy").exists()
-            and (entry / "labels.npy").exists()
-        ):
-            sizes.append(entry.name)
-    return sorted(sizes)
+    spatial_slice = SUBSET_SLICES[size]
+    return seismic[spatial_slice], labels[spatial_slice]
