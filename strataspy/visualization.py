@@ -5,19 +5,13 @@ from scipy.ndimage import label as _connected_components
 
 
 def plot_seismic_slices(seismic, labels=None, x_index=None, y_index=None, z_index=None):
-    """Plot representative inline, crossline, and time/depth slices.
-
-    Note: ``labels`` here only affects the figure's suptitle (it does not
-    draw the facies labels on the slices). For a version that actually
-    overlays the facies labels on top of the seismic (with class-boundary
-    contours and class numbers), use plot_seismic_slices_with_facies.
-    """
+    """Plot representative inline, crossline, and time/depth slices."""
 
     x_index = seismic.shape[0] // 2 if x_index is None else x_index
     y_index = seismic.shape[1] // 2 if y_index is None else y_index
     z_index = seismic.shape[2] // 2 if z_index is None else z_index
 
-    fig, axes = plt.subplots(1, 3, figsize=(18, 6))
+    fig, axes = plt.subplots(1, 3, figsize=(12, 4))
     slices = [
         (seismic[x_index, :, :], f"Inline slice x={x_index}"),
         (seismic[:, y_index, :], f"Crossline slice y={y_index}"),
@@ -39,13 +33,7 @@ def plot_seismic_slices(seismic, labels=None, x_index=None, y_index=None, z_inde
 
 
 def _label_slice_with_class_numbers(axis, label_slice, min_pixels=30, fontsize=14):
-    """Write each facies class number at the centroid of its largest region.
-
-    Adapted from the exploratory tutorial notebook (see notebooks/). Only
-    labels a class if its biggest connected component in this 2D slice has
-    at least ``min_pixels`` pixels -- this avoids cluttering the plot with
-    numbers on tiny, barely-visible fragments of a class.
-    """
+    """Write each facies class number at the centroid of its largest region."""
 
     for facies_class in np.unique(label_slice):
         mask = label_slice == facies_class
@@ -61,8 +49,6 @@ def _label_slice_with_class_numbers(axis, label_slice, min_pixels=30, fontsize=1
                 largest_size, largest_component = size, component_mask
 
         if largest_size < min_pixels:
-            # This class exists in the slice but only as a tiny fragment;
-            # skip the label rather than clutter the plot.
             continue
 
         ys, xs = np.where(largest_component)
@@ -90,18 +76,7 @@ def plot_seismic_slices_with_facies(
     overlay_alpha=0.35,
     min_component_pixels=30,
 ):
-    """Plot seismic slices next to the same slices with a facies overlay.
-
-    Top row: plain seismic slices (same as plot_seismic_slices).
-    Bottom row: the same slices with the facies labels drawn on top --
-    a translucent color per class, a green contour at class boundaries,
-    and the class number written at the center of its largest region.
-
-    This is the richer, presentation-friendly version of
-    plot_seismic_slices: use this one when you want to show *where* each
-    facies class actually sits within the seismic volume, not just the
-    raw amplitude data.
-    """
+    """Plot seismic slices next to the same slices with a facies overlay."""
 
     x_index = seismic.shape[0] // 2 if x_index is None else x_index
     y_index = seismic.shape[1] // 2 if y_index is None else y_index
@@ -125,7 +100,8 @@ def plot_seismic_slices_with_facies(
         ),
     ]
 
-    fig, axes = plt.subplots(2, 3, figsize=(18, 10))
+    # Используем constrained_layout для идеального выравнивания
+    fig, axes = plt.subplots(2, 3, figsize=(18, 10), constrained_layout=True)
 
     for col, (slice_data, label_slice, title) in enumerate(slices):
         top_axis = axes[0, col]
@@ -153,9 +129,8 @@ def plot_seismic_slices_with_facies(
         bottom_axis.set_xlabel("Trace index")
         bottom_axis.set_ylabel("Sample index")
 
-    fig.colorbar(
-        image, ax=axes, shrink=0.9, pad=0.02, label="Seismic reflection amplitude"
-    )
+    fig.colorbar(image, ax=axes, shrink=0.9, label="Seismic reflection amplitude")
+    
     fig.suptitle(
         "Seismic volume slices and facies overlay", fontweight="bold", fontsize=16
     )
