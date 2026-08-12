@@ -34,7 +34,12 @@ def run_end_to_end_workflow(
 ):
     """Run the full data-to-model pipeline used in the presentation."""
 
-    if size not in available_sizes(data_path) and download_url is not None:
+    if size not in available_sizes(data_path):
+        if download_url is None:
+            raise FileNotFoundError(
+                f"Dataset size '{size}' is not available under '{data_path}'. "
+                "Provide download_url or download the dataset first."
+            )
         download_f3_data(download_url, output_dir=data_path)
 
     seismic, labels = load_seismic(size=size, data_path=data_path)

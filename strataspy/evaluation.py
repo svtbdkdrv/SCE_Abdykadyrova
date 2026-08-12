@@ -1,18 +1,9 @@
+import numpy as np
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 
+ORIGINAL_LABELS = np.array([1, 2, 3, 4])
 
 def evaluate_model(y_test, predictions, model_name="Model"):
-    """
-    Evaluate a model and print accuracy and classification report.
-
-    Parameters:
-        y_test: true labels
-        predictions: predicted labels
-        model_name: name of the model (for printing)
-
-    Returns:
-        accuracy score
-    """
     accuracy = accuracy_score(y_test, predictions)
 
     print("=" * 30)
@@ -24,22 +15,13 @@ def evaluate_model(y_test, predictions, model_name="Model"):
     return accuracy
 
 
-def get_confusion_matrix(y_test, predictions, normalize=True):
-    """
-    Compute confusion matrix.
+def get_confusion_matrix(y_test, predictions, normalize=True, labels=None):
+    """Compute confusion matrix."""
 
-    Parameters:
-        y_test: true labels
-        predictions: predicted labels
-        normalize: if True, normalize by row, i.e. by the true label. Each
-            row then shows recall: "of all real examples of this class, what
-            fraction was predicted as each class". This is NOT the same as
-            normalizing by predicted label (precision, by column).
+    if labels is None:
+        labels = ORIGINAL_LABELS
 
-    Returns:
-        confusion matrix as numpy array
-    """
-    cm = confusion_matrix(y_test, predictions)
+    cm = confusion_matrix(y_test, predictions, labels=labels)
 
     if normalize:
         row_sums = cm.sum(axis=1, keepdims=True)
